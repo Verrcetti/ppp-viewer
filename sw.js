@@ -1,5 +1,5 @@
 // PPP Viewer offline cache. Bump VER on every release (matches APP_VER in index.html).
-const VER='ppp-viewer-v1.5';
+const VER='ppp-viewer-v1.6';
 const FILES=["./", "./fonts/ibm-plex-sans-thai-latin-400-normal.woff2", "./fonts/ibm-plex-sans-thai-latin-500-normal.woff2", "./fonts/ibm-plex-sans-thai-latin-600-normal.woff2", "./fonts/ibm-plex-sans-thai-thai-400-normal.woff2", "./fonts/ibm-plex-sans-thai-thai-500-normal.woff2", "./fonts/ibm-plex-sans-thai-thai-600-normal.woff2", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png", "./index.html", "./manifest.webmanifest", "./vendor/OrbitControls.js", "./vendor/clipper.js", "./vendor/occt-import-js.js", "./vendor/occt-import-js.wasm", "./vendor/three.min.js"];
 // New versions wait until the user taps "อัปเดตเลย" (message 'skip').
 // Pages from V 1.3 or older have no update button, and V 1.4 answered PPP.CNC (/cnc/) pages with the viewer: upgrade those automatically.
