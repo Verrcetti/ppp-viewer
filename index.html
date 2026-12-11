@@ -49,7 +49,7 @@ main{position:fixed;inset:calc(var(--bh) + env(safe-area-inset-top)) 0 0 0}
 <header id="bar">
  <button class="ib" id="back" aria-label="กลับหน้าแรก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2b2f34"/><path d="M7 23 L13 9 L19 19 L25 11" fill="none" stroke="#ff8c00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="11" r="2.6" fill="#efe6d4"/></svg>
- <h1 id="ttl">PPP Viewer<span class="ver">V 1.3</span></h1><span class="ty" id="badge" hidden></span>
+ <h1 id="ttl">PPP Viewer<span class="ver">V 1.4</span></h1><span class="ty" id="badge" hidden></span>
  <button class="ib" id="openBtn2" aria-label="เปิดไฟล์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg></button>
 </header>
 <input type="file" id="fi" accept=".tap,.nc,.gcode,.ngc,.txt,.html,.htm,.stl,.step,.stp" hidden>
@@ -102,6 +102,15 @@ main{position:fixed;inset:calc(var(--bh) + env(safe-area-inset-top)) 0 0 0}
   <div class="kind"><b>.html</b><span>preview และคู่มือ 3D</span></div>
  </div>
  <div class="recent"><h3>เปิดล่าสุด (เก็บในเครื่องนี้)</h3><div id="rlist"><div class="empty">ยังไม่มีไฟล์</div></div></div>
+ <style>
+#upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:12px;background:#17191c;color:#eceae6;border:1px solid #ff8c00;border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35);width:min(560px,calc(100% - 24px))}
+#upd[hidden]{display:none}#updT{flex:1;font-size:14px}
+#updGo{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#ff8c00;color:#1b1205;font-weight:600;cursor:pointer;white-space:nowrap}
+.updrow{padding:0 max(18px,5vw) 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#chkUpd{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;cursor:pointer}
+#updS{font-size:13px;color:var(--mute)}
+</style>
+<div class="updrow"><button id="chkUpd">ตรวจหาอัปเดต</button><span id="updS"></span></div>
  <p class="tip"><span><b class="th">ติดตั้งเป็นแอป (ใช้ได้แม้ไม่มีเน็ต หลังเปิดครั้งแรก)</b><br>iPhone: เปิดหน้านี้ใน Safari → ปุ่มแชร์ → "เพิ่มไปยังหน้าจอโฮม"<br>Android: เปิดใน Chrome → เมนู ⋮ → "ติดตั้งแอป" หรือ "เพิ่มลงในหน้าจอหลัก"<br>คอม PC: เปิดใน Chrome หรือ Edge → กดปุ่มติดตั้ง (รูปจอมีลูกศร) ท้ายช่องที่อยู่</span><span class="by">พัฒนาโดย พิสิษฐ์ ชัยศรีโสภณกิจ (Bird)</span></p>
 </section>
 
@@ -165,6 +174,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 <section class="screen" id="v3"><div class="stage" id="s3"></div>
  <div class="fl tl"><button class="chip" id="v3fit">มุมเริ่มต้น</button><button class="chip" id="v3wire">เส้นโครง</button><button class="chip" id="v3top">มองบน</button></div>
  <div id="v3info"></div></section>
+<div id="upd" hidden role="status"><span id="updT">มีรุ่นใหม่</span><button id="updGo">อัปเดตเลย</button></div>
 <div id="load"><div><div id="loadT">กำลังเปิดไฟล์…</div><div class="bar"><i id="loadB"></i></div></div></div>
 </main>
 
@@ -173,7 +183,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 <script src="vendor/clipper.js"></script>
 <script>
 {
-const APP_VER='V 1.3';
+const APP_VER='V 1.4';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtSize=b=>b>1e6?(b/1e6).toFixed(1)+' MB':Math.max(1,Math.round(b/1e3))+' KB';
@@ -390,9 +400,21 @@ renderRecent();
 if('launchQueue' in window)launchQueue.setConsumer(async p=>{if(p.files&&p.files.length){const f=await p.files[0].getFile();openFile(f)}});
 /* offline: service worker (GitHub Pages build) */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
- let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading||screen!=='home')return;reloading=true;location.reload()});
- navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
+ let wanted=false,reg=null,reloading=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)return;if(wanted||screen==='home'){reloading=true;location.reload()}});
+ const ub=$('upd'),ut=$('updT'),us=$('updS');
+ async function newInfo(){try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});return await r.json()}catch(e){return null}}
+ async function offer(w){const v=await newInfo();ut.textContent=`มีรุ่นใหม่ ${v&&v.version||''}`+(v&&v.notes?` · ${v.notes}`:'');ub.hidden=false;
+  $('updGo').onclick=()=>{wanted=true;$('updGo').textContent='กำลังอัปเดต…';$('updGo').disabled=true;(reg.waiting||w).postMessage('skip')}}
+ function watch(){if(reg.waiting&&navigator.serviceWorker.controller){offer(reg.waiting);return true}
+  if(reg.installing){const w=reg.installing;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})}return false}
+ navigator.serviceWorker.register('sw.js').then(r=>{reg=r;watch();r.addEventListener('updatefound',watch);
+  const chk=()=>r.update().catch(()=>{});setInterval(chk,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}).catch(()=>{});
+ $('chkUpd').onclick=async()=>{if(!reg){us.textContent='ยังเปิดระบบอัปเดตไม่ได้';return}us.textContent='กำลังตรวจหารุ่นใหม่…';
+  if(!navigator.onLine){us.textContent='ต้องต่อเน็ตก่อนจึงจะตรวจหารุ่นใหม่ได้';return}
+  try{await reg.update()}catch(e){us.textContent='ตรวจไม่ได้ ลองใหม่อีกครั้ง';return}
+  setTimeout(async()=>{if(reg.waiting||reg.installing){us.textContent='';watch()}else{const v=await newInfo();us.textContent=v&&v.version!==APP_VER?`พบ ${v.version} กำลังเตรียมไฟล์ ลองกดอีกครั้งใน 1 นาที`:`ใช้รุ่นล่าสุดแล้ว (${APP_VER})`}},1500)};
+} else { $('chkUpd').hidden=true }
 }
 </script>
 </body>
