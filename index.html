@@ -49,7 +49,7 @@ main{position:fixed;inset:calc(var(--bh) + env(safe-area-inset-top)) 0 0 0}
 <header id="bar">
  <button class="ib" id="back" aria-label="กลับหน้าแรก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2b2f34"/><path d="M7 23 L13 9 L19 19 L25 11" fill="none" stroke="#ff8c00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="11" r="2.6" fill="#efe6d4"/></svg>
- <h1 id="ttl">PPP Viewer<span class="ver">V 1.4</span></h1><span class="ty" id="badge" hidden></span>
+ <h1 id="ttl">PPP Viewer<span class="ver">V 1.5</span></h1><span class="ty" id="badge" hidden></span>
  <button class="ib" id="openBtn2" aria-label="เปิดไฟล์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg></button>
 </header>
 <input type="file" id="fi" accept=".tap,.nc,.gcode,.ngc,.txt,.html,.htm,.stl,.step,.stp" hidden>
@@ -183,7 +183,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 <script src="vendor/clipper.js"></script>
 <script>
 {
-const APP_VER='V 1.4';
+const APP_VER='V 1.5';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtSize=b=>b>1e6?(b/1e6).toFixed(1)+' MB':Math.max(1,Math.round(b/1e3))+' KB';
