@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPP.CNC ย้ายที่อยู่แล้ว</title>
+<meta http-equiv="refresh" content="2;url=https://verrcetti.github.io/ppp-cnc/">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#17191c;color:#eceae6;font:17px/1.6 system-ui,sans-serif;text-align:center;padding:20px}a{display:inline-block;margin-top:14px;padding:12px 22px;border-radius:14px;background:#ff8c00;color:#1b1205;font-weight:600;text-decoration:none}small{display:block;margin-top:16px;color:#9aa0a6;font-size:14px}</style>
+</head><body><div><b>PPP.CNC ย้ายไปที่อยู่ใหม่แล้ว</b><br>verrcetti.github.io/ppp-cnc
+<br><a href="https://verrcetti.github.io/ppp-cnc/">ไปที่ PPP.CNC</a>
+<small>ถ้าเคยติดตั้งแอปจากที่อยู่เก่า ให้ลบแอปนั้นออก แล้วติดตั้งใหม่จากที่อยู่ใหม่</small></div>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(new URL(r.scope).pathname.endsWith('/ppp-viewer/cnc/'))r.unregister()}));
+if('caches' in window)caches.keys().then(k=>k.filter(n=>/^ppp-cnc-v1\.[0-2]$/.test(n)).forEach(n=>caches.delete(n)));
+setTimeout(()=>location.replace('https://verrcetti.github.io/ppp-cnc/'),2000);
+</script></body></html>
