@@ -145,7 +145,7 @@ WOOD = [  # body colour -> (material, thickness)
 def guess_wood(rgb):
     best = min(WOOD, key=lambda w: sum((a - b) ** 2 for a, b in zip(w[0], rgb)))
     d = math.sqrt(sum((a - b) ** 2 for a, b in zip(best[0], rgb)))
-    return (best[1], best[2]) if d < 0.25 else (None, None)
+    return (best[1], best[2]) if d < 0.35 else (None, None)
 
 def circle_of(pts):
     """closed path that is a circle (Corel: 4 beziers, sometimes a loose approximation) -> (cx, cy, r) else None"""
@@ -229,27 +229,35 @@ def _sheet(subs, lo, hi):
         return dict(items=[], W=round(W, 3), H=round(H, 3), body_rgb=None, wood=None, thick=None,
                     notes=['แผ่นนี้ไม่มีเส้นชิ้นงาน'], kinds={}, empty=True)
     body = max(cnt, key=cnt.get)
-    if len(cnt) > 1:
-        notes.append('มีเส้นปิดหลายสีในแผ่น: ' + ', '.join(f'{hexrgb(k)}×{v}' for k, v in cnt.items()) + f' → ใช้ {hexrgb(body)} เป็นสีชิ้นงาน')
     wood, thick = guess_wood(body)
     items = []; kinds = {}
+    red_body = near(body, (1.0, 0.1686, 0.1686), 0.12) or near(body, (1, 0, 0), 0.06)
+    other_closed = {}
     for rgb, closed, p in subs:
         if rgb is not None and near(rgb, body, 0.01): kind = 'BODY'
         elif rgb is not None and near(rgb, LABEL_RGB): kind = 'LABEL'
         elif rgb is not None and near(rgb, BLUE_RGB): kind = 'POCKET'
         elif rgb is not None and near(rgb, PURPLE_RGB): kind = 'PURPLE'
         elif rgb is not None and any(near(rgb, b) for b in BROWN_RGBS): kind = 'KERF'
-        elif _is_black(rgb): kind = 'BLACK'
-        else: kind = 'R45'
+        elif rgb is not None and near(rgb, (1, 0, 0), 0.06): kind = 'R45'          # chamfer overlay = pure red
+        elif _is_black(rgb): kind = 'R45' if (red_body and not closed) else 'BLACK'  # red parts use a black overlay
+        elif closed:
+            kind = 'BODY'                      # closed loop in another colour = still a part / hole of this sheet
+            k = hexrgb(rgb); other_closed[k] = other_closed.get(k, 0) + 1
+        else: kind = 'OTHER'
         mm = (p - [fx0, fy0]) * PT
         it = dict(kind=kind, pts=mm, closed=bool(closed), circle=None, rgb=hexrgb(rgb) if rgb else None)
         if closed and kind == 'BODY':
             c = circle_of(mm)
             if c: it['circle'] = c
         items.append(it); kinds[kind] = kinds.get(kind, 0) + 1
+    if other_closed:
+        notes.append('เส้นปิดสี ' + ', '.join(f'{k}×{v}' for k, v in other_closed.items()) + f' ไม่ใช่สีชิ้นงาน {hexrgb(body)} — ตัดรวมเป็นชิ้นงาน/รูด้วย ตรวจว่าเป็นไม้ชนิดเดียวกัน')
+    if kinds.get('OTHER'):
+        notes.append(f'มีเส้นเปิดสีอื่น {kinds["OTHER"]} เส้น (ไม่รู้ว่าเป็นคำสั่งอะไร ไม่ตัด)')
     if kinds.get('BLACK'):
-        notes.append(f'มีเส้นสีดำ {kinds["BLACK"]} เส้นในกรอบ (ไม่ตัด)')
-    items = [it for it in items if it['kind'] != 'BLACK']
+        notes.append(f'มีเส้นสีดำ {kinds["BLACK"]} เส้นในกรอบ เช่น ลูกศร (ไม่ตัด)')
+    items = [it for it in items if it['kind'] not in ('BLACK', 'OTHER')]
     return dict(items=items, W=round(W, 3), H=round(H, 3), body_rgb=hexrgb(body), wood=wood, thick=thick,
                 notes=notes, kinds=kinds, empty=False)
 
