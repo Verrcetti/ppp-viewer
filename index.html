@@ -49,7 +49,7 @@ main{position:fixed;inset:calc(var(--bh) + env(safe-area-inset-top)) 0 0 0}
 <header id="bar">
  <button class="ib" id="back" aria-label="กลับหน้าแรก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2b2f34"/><path d="M7 23 L13 9 L19 19 L25 11" fill="none" stroke="#ff8c00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="11" r="2.6" fill="#efe6d4"/></svg>
- <h1 id="ttl">PPP Viewer<span class="ver">V 1.2</span></h1><span class="ty" id="badge" hidden></span>
+ <h1 id="ttl">PPP Viewer<span class="ver">V 1.3</span></h1><span class="ty" id="badge" hidden></span>
  <button class="ib" id="openBtn2" aria-label="เปิดไฟล์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg></button>
 </header>
 <input type="file" id="fi" accept=".tap,.nc,.gcode,.ngc,.txt,.html,.htm,.stl,.step,.stp" hidden>
@@ -136,7 +136,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 .deep{color:#e8590c;font-weight:600}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
 .opt{display:flex;align-items:center;gap:6px;font-size:14px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
-.opt[hidden]{display:none}.opt input{accent-color:var(--acc);width:18px;height:18px}
+.opt[hidden]{display:none}#oDiaL{cursor:default}.opt input{accent-color:var(--acc);width:18px;height:18px}
 .note{font-size:12px;color:var(--mute);margin-top:12px}
 </style>
 <section class="screen" id="vg">
@@ -149,9 +149,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
   <div class="simtxt" id="gsimt"></div>
   <h4>Toolpath (จัดกลุ่มจากไฟล์)</h4><div id="glist"></div>
   <h4>แสดง</h4>
-  <div class="opts"><label class="opt"><input type="checkbox" id="oOrig" checked>เส้นแบบ</label><label class="opt">ดอก <input type="number" id="oDia" min="0.5" max="12" step="0.5" value="3" style="width:64px;min-height:34px;border:1px solid var(--line);border-radius:8px;padding:0 6px;background:transparent;color:inherit"> มม.</label><label class="opt"><input type="checkbox" id="oArrow" checked>ลูกศรทิศ</label><label class="opt"><input type="checkbox" id="oPl" checked>จุดลงดอก</label><label class="opt"><input type="checkbox" id="oRap">วิ่งเปล่า</label></div>
+  <div class="opts"><label class="opt"><input type="checkbox" id="oOrig" checked>เส้นแบบ</label><span class="opt" id="oDiaL">ดอก <b id="oDia">-</b></span><label class="opt"><input type="checkbox" id="oArrow" checked>ลูกศรทิศ</label><label class="opt"><input type="checkbox" id="oPl" checked>จุดลงดอก</label><label class="opt"><input type="checkbox" id="oRap">วิ่งเปล่า</label></div>
   <h4 id="ginfoT">ข้อมูลไฟล์</h4><dl id="ginfo"></dl>
-  <div class="note" id="onote"></div><div class="note" id="owarn" hidden style="color:#e8590c"></div><div class="note">กลุ่ม toolpath แยกจากความลึกและทิศเดินดอกในไฟล์ (.tap ไม่มีชื่อ toolpath) ตัดใน/ตัดนอกเดาจากทิศ Climb แบบ Cut2D ของร้าน: ตัดนอกตามเข็ม ตัดในทวนเข็ม</div>
+  <div class="note" id="onote"></div><div class="note">กลุ่ม toolpath แยกจากความลึกและทิศเดินดอกในไฟล์ (.tap ไม่มีชื่อ toolpath) ตัดใน/ตัดนอกเดาจากทิศ Climb แบบ Cut2D ของร้าน: ตัดนอกตามเข็ม ตัดในทวนเข็ม</div>
  </aside>
 </section>
 
@@ -173,7 +173,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 <script src="vendor/clipper.js"></script>
 <script>
 {
-const APP_VER='V 1.2';
+const APP_VER='V 1.3';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtSize=b=>b>1e6?(b/1e6).toFixed(1)+' MB':Math.max(1,Math.round(b/1e3))+' KB';
@@ -286,9 +286,10 @@ function openGcode(name,txt){showLoad('กำลังอ่าน G-code…',.5
  if(dm){G.diaFile=+dm[1];G.diaSrc='ชื่อไฟล์'}else{const gh=G.groups.find(g=>g.kind==='GUIDE');let rr=null;
   if(gh){const rs=gh.C.map(c=>{const P=c.P;let cx=0,cy=0;P.forEach(p=>{cx+=p[0];cy+=p[1]});cx/=P.length;cy/=P.length;return P.reduce((a,p)=>a+Math.hypot(p[0]-cx,p[1]-cy),0)/P.length}).sort((a,b)=>a-b);rr=rs[rs.length>>1]}
   if(rr!=null&&rr>0.05&&rr<1.45){G.diaFile=Math.round((1.5-rr)*2*10)/10;G.diaSrc='รูไกด์ Ø3 ในไฟล์'}else{G.diaFile=3;G.diaSrc=''}}
- $('oDia').value=G.diaFile;G.r45=/R45/i.test(name);gOrig();$('pvsel').hidden=true;
+ if(!dm&&/R45/i.test(name)){G.diaFile=3;G.diaSrc='ไฟล์ R45'}
+ $('oDia').textContent=G.diaSrc?G.diaFile+' มม.':'ไม่ทราบ';G.r45=/R45/i.test(name);gOrig();$('pvsel').hidden=true;
  gsel=null;gsim=1;$('gsim').value=1000;show('vg',name,'G-code');g3off();gList();gInfo();gFit();gDraw()}
-function gOrig(){G.orig=[];const r=(+$('oDia').value||0)/2;const CL=window.ClipperLib;
+function gOrig(){G.orig=[];if(!G.diaSrc){$('onote').textContent='ไฟล์นี้ไม่บอกขนาดดอก (ไม่มีในชื่อไฟล์และไม่มีรูไกด์ Ø3) จึงไม่แสดงเส้นแบบ — เส้นสีคือทางที่ดอกเดินจริง';return}const r=G.diaFile/2;const CL=window.ClipperLib;
  for(const g of G.groups)for(const c of g.C){
   if(g.kind==='DRILL'){const p=c.P[0],q=[];for(let k=0;k<=24;k++){const a=k/24*2*Math.PI;q.push([p[0]+r*Math.cos(a),p[1]+r*Math.sin(a)])}G.orig.push(q);continue}
   const off=g.kind==='OUTSIDE'?-r:(g.kind==='INSIDE'||g.kind==='GUIDE')?r:0;
@@ -296,14 +297,9 @@ function gOrig(){G.orig=[];const r=(+$('oDia').value||0)/2;const CL=window.Clipp
   const S=1000,path=c.P.slice(0,-1).map(p=>({X:Math.round(p[0]*S),Y:Math.round(p[1]*S)}));
   const co=new CL.ClipperOffset(50,0.25);co.AddPath(path,CL.JoinType.jtMiter,CL.EndType.etClosedPolygon);const out=new CL.Paths();co.Execute(out,off*S);
   for(const q of out){if(q.length<2)continue;const P=q.map(v=>[v.X/S,v.Y/S]);P.push(P[0]);G.orig.push(P)}}
- diaWarn();$('onote').textContent=CL?`เส้นแบบสีดำคำนวณย้อนจากทางเดินดอก ด้วยขนาดดอก ${(2*r).toFixed(1)} มม.${G.diaSrc?' (จาก'+G.diaSrc+')':''} — ไฟล์ .tap ไม่มีเส้นต้นฉบับ ส่วนเส้นสีคือทางที่ดอกเดินจริง รายละเอียดที่เล็กกว่าดอก เช่นมุมในที่ดอกเข้าไม่ถึง จะไม่ตรงแบบ 100%`:'โหลดตัวคำนวณเส้นแบบไม่ได้ จึงแสดงเฉพาะทางเดินดอก'}
-$('oDia').onchange=()=>{if(!G||G.fromPreview)return;let v=+$('oDia').value;if(!(v>0))v=G.diaFile;v=Math.min(12,Math.max(0.5,v));$('oDia').value=v;gOrig();gDraw()};
-function diaWarn(){const w=$('owarn');if(!G||G.fromPreview){w.hidden=true;return}const v=+$('oDia').value;
- if(!G.diaSrc){w.hidden=false;w.innerHTML='ไฟล์ไม่บอกขนาดดอก ใช้ 3 มม. ไปก่อน ถ้าไม่ตรง เส้นแบบสีดำจะเพี้ยน (เส้นสีที่ดอกเดินจริงไม่เปลี่ยน)';return}
- if(Math.abs(v-G.diaFile)>1e-6){w.hidden=false;const h=`ขนาดดอกไม่ตรงกับ${G.diaSrc} (${G.diaFile} มม.) เส้นแบบสีดำจึงเพี้ยน · <a href="#" id="odreset" style="color:inherit;font-weight:600">กลับเป็น ${G.diaFile} มม.</a>`;if(w.dataset.h===h)return;w.dataset.h=h;w.innerHTML=h;
-  $('odreset').onclick=e=>{e.preventDefault();$('oDia').value=G.diaFile;gOrig();gDraw()}}else{w.hidden=true;w.dataset.h=''}}
+ $('onote').textContent=CL?`เส้นแบบสีดำคำนวณย้อนจากทางเดินดอก ด้วยขนาดดอก ${(2*r).toFixed(1)} มม.${G.diaSrc?' (จาก'+G.diaSrc+')':''} — ไฟล์ .tap ไม่มีเส้นต้นฉบับ ส่วนเส้นสีคือทางที่ดอกเดินจริง รายละเอียดที่เล็กกว่าดอก เช่นมุมในที่ดอกเข้าไม่ถึง จะไม่ตรงแบบ 100%`:'โหลดตัวคำนวณเส้นแบบไม่ได้ จึงแสดงเฉพาะทางเดินดอก'}
 $('pvsel').onchange=e=>showPreviewFile(+e.target.value);
-function gList(){$('oDia').closest('label').hidden=!!G.fromPreview;const L=$('glist');L.innerHTML=G.groups.map((g,i)=>`<div class="tp${gsel===i?' sel':''}" data-i="${i}"><input type="checkbox" ${g.on?'checked':''} aria-label="แสดง ${esc(g.label)}"><span class="sw" style="background:${g.col}"></span><span class="t">${i+1}. ${esc(g.label)}<small>ลึก ${g.depth.toFixed(1)} มม. · ${g.levels.length} รอบ</small></span><span class="n">${g.n??g.C.length}</span></div>`).join('');
+function gList(){$('oDiaL').hidden=!!G.fromPreview;const L=$('glist');L.innerHTML=G.groups.map((g,i)=>`<div class="tp${gsel===i?' sel':''}" data-i="${i}"><input type="checkbox" ${g.on?'checked':''} aria-label="แสดง ${esc(g.label)}"><span class="sw" style="background:${g.col}"></span><span class="t">${i+1}. ${esc(g.label)}<small>ลึก ${g.depth.toFixed(1)} มม. · ${g.levels.length} รอบ</small></span><span class="n">${g.n??g.C.length}</span></div>`).join('');
  L.querySelectorAll('.tp').forEach(el=>{const i=+el.dataset.i;el.querySelector('input').onclick=e=>{e.stopPropagation();G.groups[i].on=e.target.checked;gDraw();if(g3on)g3build()};el.onclick=()=>{gsel=gsel===i?null:i;gList();gInfo();gDraw()}})}
 function gInfo(){const I=$('ginfo');let h='';
  if(gsel===null){$('ginfoT').textContent='ข้อมูลไฟล์';const b=G.bbox;
