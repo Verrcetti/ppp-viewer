@@ -10,7 +10,7 @@
 
 ติดตั้ง: iPhone เปิดใน Safari → ปุ่มแชร์ → "เพิ่มไปยังหน้าจอโฮม" · Android เปิดใน Chrome → ⋮ → "เพิ่มลงในหน้าจอหลัก"
 
-ออกรุ่นใหม่: แก้ `APP_VER` ใน `index.html` และ `VER` ใน `sw.js` ให้ตรงกันทุกครั้ง
+ออกรุ่นใหม่: แก้ให้ตรงกันทุกครั้ง 3 ที่ — `APP_VER` + ป้าย `.ver` ใน `index.html`, `VER` ใน `sw.js`, และ `version.json` (version + notes ที่จะขึ้นบนแถบ "มีรุ่นใหม่") · ผู้ใช้กด "ตรวจหาอัปเดต" / "อัปเดตเลย" ในแอป (sw รุ่นใหม่รอจนผู้ใช้กด)
 
 ไลบรารี: three.js 0.147.0 (MIT), clipper-lib 6.4.2 (BSL), occt-import-js 0.0.23 (LGPL-2.1, ดู vendor), IBM Plex Sans Thai (OFL)
 
