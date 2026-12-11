@@ -1,1 +1,0 @@
-Pyodide 0.27.7 (MPL-2.0) https://github.com/pyodide/pyodide · numpy (BSD-3) · shapely (BSD-3) / GEOS (LGPL-2.1)
