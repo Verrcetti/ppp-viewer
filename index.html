@@ -49,7 +49,7 @@ main{position:fixed;inset:calc(var(--bh) + env(safe-area-inset-top)) 0 0 0}
 <header id="bar">
  <button class="ib" id="back" aria-label="กลับหน้าแรก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2b2f34"/><path d="M7 23 L13 9 L19 19 L25 11" fill="none" stroke="#ff8c00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="11" r="2.6" fill="#efe6d4"/></svg>
- <h1 id="ttl">PPP Viewer<span class="ver">V 1.6</span></h1><span class="ty" id="badge" hidden></span>
+ <h1 id="ttl">PPP Viewer<span class="ver">V 1.7</span></h1><span class="ty" id="badge" hidden></span>
  <button class="ib" id="openBtn2" aria-label="เปิดไฟล์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg></button>
 </header>
 <input type="file" id="fi" accept=".tap,.nc,.gcode,.ngc,.txt,.html,.htm,.stl,.step,.stp" hidden>
@@ -183,7 +183,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:1
 <script src="vendor/clipper.js"></script>
 <script>
 {
-const APP_VER='V 1.6';
+const APP_VER='V 1.7';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtSize=b=>b>1e6?(b/1e6).toFixed(1)+' MB':Math.max(1,Math.round(b/1e3))+' KB';
@@ -237,8 +237,19 @@ function showPreviewFile(k){const d=PV[k];const groups=d.tps.map(t=>{const C=t.c
  const ps=$('pvsel');ps.hidden=PV.length<2;ps.innerHTML=PV.map((x,i)=>`<option value="${i}"${i===k?' selected':''}>${esc(x.file)}.tap</option>`).join('');
  $('onote').textContent=`เปิดจากหน้า preview "${PVname}" · ชื่อ toolpath และเส้นแบบเป็นของจริงจากตอนสร้างไฟล์ · ดอก ${d.tool.name}`;
  gList();gInfo();gFit();gDraw()}
-function openHTML(name,t){const btn='<button onclick="location.reload()" style="position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483647;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#ff8c00;color:#1b1205;font:600 15px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3)">← กลับ PPP Viewer</button>';
- const html=/<\/body>/i.test(t)?t.replace(/<\/body>/i,btn+'</body>'):t+btn;
+function openHTML(name,t){// small draggable back button (V 1.7) - position kept in localStorage 'pppBackPos'
+ const btn=`<button id="pppBack" type="button" aria-label="กลับ PPP Viewer" title="กลับ PPP Viewer" style="position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));z-index:2147483647;box-sizing:border-box;width:44px;height:44px;margin:0;padding:0;border:2px solid #ff8c00;border-radius:50%;background:rgba(23,25,28,.72);color:#fff;font:600 22px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent">&#8592;</button>`+
+ `<script>(function(){var b=document.getElementById('pppBack');if(!b)return;var K='pppBackPos',d=null;`+
+ `function place(x,y){x=Math.min(Math.max(x,4),innerWidth-48);y=Math.min(Math.max(y,4),innerHeight-48);b.style.left=x+'px';b.style.top=y+'px';b.style.right='auto'}`+
+ `try{var s=JSON.parse(localStorage.getItem(K)||'null');if(s&&isFinite(s.x)&&isFinite(s.y))place(s.x*innerWidth,s.y*innerHeight)}catch(_){}`+
+ `addEventListener('resize',function(){if(b.style.left){var r=b.getBoundingClientRect();place(r.left,r.top)}});`+
+ `b.addEventListener('pointerdown',function(e){var r=b.getBoundingClientRect();d={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:r.left,oy:r.top,m:false};try{b.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});`+
+ `b.addEventListener('pointermove',function(e){if(!d||e.pointerId!==d.id)return;var dx=e.clientX-d.sx,dy=e.clientY-d.sy;if(!d.m&&Math.hypot(dx,dy)<6)return;d.m=true;b.style.cursor='grabbing';place(d.ox+dx,d.oy+dy)});`+
+ `b.addEventListener('pointerup',function(e){if(!d||e.pointerId!==d.id)return;var m=d.m;d=null;b.style.cursor='grab';if(m){var r=b.getBoundingClientRect();try{localStorage.setItem(K,JSON.stringify({x:r.left/innerWidth,y:r.top/innerHeight}))}catch(_){}}else location.reload()});`+
+ `b.addEventListener('pointercancel',function(){d=null;b.style.cursor='grab'});`+
+ `b.addEventListener('click',function(e){if(e.detail===0)location.reload()});`+
+ `})();<\/script>`;
+ const html=/<\/body>/i.test(t)?t.replace(/<\/body>/i,()=>btn+'</body>'):t+btn;
  document.open();document.write(html);document.close()}
 function alertBox(msg){show('home');const L=$('rlist');const d=document.createElement('div');d.className='empty';d.style.color='#e8590c';d.textContent=msg;L.prepend(d)}
 function showLoad(t,p){$('load').classList.add('on');$('loadT').textContent=t;$('loadB').style.width=(p*100)+'%'}
